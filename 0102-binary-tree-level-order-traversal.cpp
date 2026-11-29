@@ -10,18 +10,21 @@
  * Perform breadth-first search (BFS) using a queue to traverse
  * the binary tree level by level.
  *
- * At the beginning of each iteration, store the current queue size
- * to determine the number of nodes belonging to the current level.
+ * Store the current queue size to determine the number of nodes
+ * in the current level. Reserve the required vector capacity
+ * beforehand to avoid unnecessary memory reallocations.
  *
  * Process each node, append its value to the level vector, and
  * enqueue its non-null children for the next level.
  *
- * Append the completed level vector to the answer and repeat
- * until the queue is empty.
+ * Use std::move() to transfer ownership of the completed level
+ * vector's underlying storage to the answer, avoiding unnecessary
+ * memory allocation and element copying.
  */
 
 #include <vector>
 #include <queue>
+#include <utility>
 using namespace std;
 
 
@@ -48,12 +51,14 @@ public:
         while(!q.empty()){
             int s = q.size();
             vector<int> vals;
+            vals.reserve(s);
+
             for(int i = 0; i < s; i++){
                 TreeNode* front = q.front();
                 q.pop();
 
                 vals.push_back(front->val);
-                
+
                 if(front->left != nullptr){
                     q.push(front->left);
                 }
@@ -61,7 +66,7 @@ public:
                     q.push(front->right);
                 }
             }
-            ans.push_back(vals);
+            ans.push_back(move(vals));
         }
 
         return ans;
