@@ -13,3 +13,4 @@ Problems to revisit for deeper understanding and independent implementation.
 | 0287 | Find the Duplicate Number | Medium | Linked List / Floyd's Cycle Detection | Treat array values as indices, understand why the second collision identifies the cycle entrance, and achieve O(1) extra space without modifying the array. |
 | 0025 | Reverse Nodes in k-Group | Hard | Linked List | Group boundary verification, in-place reversal, pointer reconnection, and initializing prev to groupNext |
 | 0105 | Construct Binary Tree from Preorder and Inorder Traversal | Medium | Trees / DFS | Understand traversal differences, recursive inorder boundaries, shared preorder index, and subtree pointer assignments. |
+| 0124 | Binary Tree Maximum Path Sum | Hard | Trees / DFS | Discard negative branch contributions, update global maximum using both branches, and return only the larger branch contribution. Compare with 0543. |
