@@ -7,18 +7,18 @@
  * Time: O(n) | Space: O(n)
  *
  * Approach:
- * Use breadth-first search with a queue to serialize the tree in level order.
- * Append each node's value followed by a comma, using '#' to represent null nodes.
- * Enqueue both children of each non-null node to preserve the tree structure.
+ * Use recursive preorder depth-first search to serialize the tree.
+ * Append the current node's value followed by a comma, then recursively
+ * serialize its left and right subtrees.
+ * Represent null nodes with '#' to preserve the tree structure.
  *
  * To deserialize, use a stringstream to extract comma-separated tokens.
- * Create the root node and use a queue to track parents awaiting their children.
- * Read two tokens for each parent, reconstruct its children, and enqueue
- * any non-null children for further processing.
+ * Return nullptr when a null marker is encountered.
+ * Otherwise, create a node and recursively reconstruct its left and
+ * right subtrees using the same stream.
  */
 
 #include <string>
-#include <queue>
 #include <sstream>
 #include <cstddef>
 
@@ -34,63 +34,44 @@ struct TreeNode {
 };
 
 class Codec {
-public:
-
-    // Encodes a tree to a single string.
-    string serialize(TreeNode* root) {
-        string ans = "";
-        queue<TreeNode*> levelOrder;
-        levelOrder.push(root);
-        
-        while(!levelOrder.empty()){
-            int size = levelOrder.size();
-           
-            TreeNode* curr = levelOrder.front();
-            levelOrder.pop();
-            
-            if(curr == nullptr){
-                ans += "#,";
-                continue;
-            }
-            
-            ans += to_string(curr->val) + ",";
-            levelOrder.push(curr->left);
-            levelOrder.push(curr->right);
+    void encode(TreeNode* root, string& ans){
+        if(root == nullptr){
+            ans += "#,";
+            return;
         }
+
+        ans += to_string(root->val) + ",";
+
+        encode(root->left, ans);
+        encode(root->right, ans);
+    }
+
+    TreeNode* decode(stringstream& ss){
+        string token;
+        getline(ss, token, ',');
+
+        if(token == "#"){
+            return nullptr;
+        }
+
+        TreeNode* root = new TreeNode(stoi(token));
+
+        root->left = decode(ss);
+        root->right = decode(ss);
+
+        return root;
+    }
+
+public:
+    string serialize(TreeNode* root){
+        string ans;
+        encode(root, ans);
         return ans;
     }
 
-    // Decodes your encoded data to tree.
-    TreeNode* deserialize(string data) {
-        if(data[0] == '#'){
-            return nullptr;
-        }
-        
+    TreeNode* deserialize(string data){
         stringstream ss(data);
-        string token;
-        getline(ss, token, ',');
-        TreeNode* root = new TreeNode(stoi(token));
-        
-        queue<TreeNode*> levelOrder;
-        levelOrder.push(root);
-        
-        while(!levelOrder.empty()){
-            TreeNode* curr = levelOrder.front();
-            levelOrder.pop();
-            
-            getline(ss, token, ',');
-            if(token != "#"){
-                curr->left = new TreeNode(stoi(token));
-                levelOrder.push(curr->left);
-            }
-            
-            getline(ss, token, ',');
-            if(token != "#"){
-                curr->right = new TreeNode(stoi(token));
-                levelOrder.push(curr->right);
-            }
-        }
-        return root;
+        return decode(ss);
     }
 };
 
